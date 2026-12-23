@@ -26,7 +26,7 @@ export default function Destinations() {
         <Reveal className="max-w-2xl">
           <p className="text-[12px] font-semibold uppercase tracking-[0.3em] text-gold-deep">Destinations</p>
           <h2 className="mt-4 font-display text-4xl font-medium leading-tight tracking-tight sm:text-6xl">Har rasta, ek <span className="italic text-gold-deep">yaadgaar</span> safar</h2>
-          <p className="mt-5 text-lg text-ink/60">Haridwar se shuru hone wale 8 sabse popular routes. Ek destination chuniye aur dekhiye distance, time aur best season.</p>
+          <p className="mt-5 text-lg text-ink/60">Haridwar se shuru hone wale {LIST.length} sabse popular routes. Ek destination chuniye aur dekhiye distance, time aur best season.</p>
         </Reveal>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-[320px_1fr] xl:grid-cols-[360px_1fr]">

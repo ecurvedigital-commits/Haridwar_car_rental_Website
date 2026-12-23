@@ -96,7 +96,7 @@ export default function Taxi({ wheel, brake, blur, beam }) {
           <rect x="682" y="94" width="10" height="7" fill="#222" /><rect x="778" y="94" width="10" height="7" fill="#222" />
         </g>
         {/* door lettering */}
-        <text x="640" y="505" transform="rotate(5.8 640 505)" fontSize="27" fontWeight="800" fill="#1b2a44" opacity=".78" letterSpacing="4" fontFamily="system-ui, sans-serif" style={{ mixBlendMode: "multiply" }}>DEVBHOOMI CABS</text>
+        <text x="600" y="505" transform="rotate(5.8 600 505)" fontSize="24" fontWeight="800" fill="#1b2a44" opacity=".78" letterSpacing="4" fontFamily="system-ui, sans-serif" style={{ mixBlendMode: "multiply" }}>HARIDWAR CAR RENTAL</text>
         {/* brake light glow */}
         <motion.circle cx="124" cy="282" r="62" fill="url(#tx-tail)" style={{ opacity: brake }} />
         <motion.rect x="94" y="256" width="52" height="52" rx="14" fill="#ff3a2a" style={{ opacity: brake, mixBlendMode: "screen" }} />

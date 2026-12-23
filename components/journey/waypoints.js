@@ -13,19 +13,8 @@ export const WAYPOINTS = {
     { name: "Doon Valley · Dehradun", kind: "forest", photo: p("dehradun"), tag: "Valley View", note: "Doon ghati ka khula nazara." },
     { name: "Robber's Cave · Guchhupani", kind: "cave", photo: p("robbers-cave"), tag: "Cave & Stream", note: "Pani ki gufa — andar behti nadi." },
   ],
-  "mussoorie-nainital": [
+  "mussoorie-yamunotri": [
     { name: "Kempty Falls", kind: "falls", photo: p("kempty"), tag: "Waterfall", note: "Mussoorie ka sabse mashhoor jharna." },
-    { name: "Robber's Cave · Guchhupani", kind: "cave", photo: p("robbers-cave"), tag: "Cave & Stream", note: "Dehradun ki anokhi pani wali gufa." },
-    { name: "Corbett Falls", kind: "falls", photo: p("corbett-falls"), tag: "Picnic Spot", note: "Jungle ke beech chhota sa jharna." },
-    { name: "Bhimtal Lake", kind: "lake", photo: p("bhimtal"), tag: "Lake View", note: "Nainital se pehle ki sundar jheel." },
-  ],
-  "nainital-corbett": [
-    { name: "Naukuchiatal", kind: "lake", photo: p("naukuchiatal"), tag: "Nine-Corner Lake", note: "Nau kono wali gehri jheel." },
-    { name: "Kosi River Valley", kind: "river", photo: p("kosi"), tag: "River Valley", note: "Kosi ki hari bhari ghati." },
-    { name: "Garjiya Devi Temple", kind: "temple", photo: p("garjiya"), tag: "Temple on Rock", note: "Kosi ke beech chattan par mandir." },
-  ],
-  "corbett-yamunotri": [
-    { name: "Kalsi · Ashoka Edict", kind: "city", photo: p("kalsi"), tag: "Heritage", note: "2300 saal purana shilalekh." },
     { name: "Dhanaulti Eco Park", kind: "forest", photo: p("dhanaulti"), tag: "Deodar Forest", note: "Ghane deodar aur thandi hawa." },
     { name: "Barkot", kind: "peak", photo: p("barkot"), tag: "Valley View", note: "Yamuna ke saath pahadi mod." },
   ],

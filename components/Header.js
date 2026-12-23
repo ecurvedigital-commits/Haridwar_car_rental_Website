@@ -18,7 +18,7 @@ export function Logo({ className = "" }) {
       </span>
       <span className="font-display text-xl font-semibold leading-none tracking-tight">
         {SITE.name}
-        <small className="mt-1 block font-sans text-[10px] font-medium uppercase tracking-[0.28em] text-gold">Haridwar · Uttarakhand</small>
+        <small className="mt-1 block font-sans text-[10px] font-medium uppercase tracking-[0.28em] text-gold">Taxi · Char Dham Yatra</small>
       </span>
     </span>
   );

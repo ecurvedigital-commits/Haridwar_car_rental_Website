@@ -104,6 +104,16 @@ export default function Journey() {
   const [started, setStarted] = useState(false);
   const [auto, setAuto] = useState(false);
   const [passing, setPassing] = useState(null);
+  // phones / weak devices: fewer layers, no traffic, no streaks, fewer clouds
+  const [lite, setLite] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+    const upd = () => setLite(mq.matches || weak);
+    upd();
+    mq.addEventListener("change", upd);
+    return () => mq.removeEventListener("change", upd);
+  }, []);
 
   const target = useMotionValue(0);
   const revealT = useMotionValue(1);
@@ -202,7 +212,7 @@ export default function Journey() {
   const travelling = !revealed;
 
   return (
-    <section id="journey" ref={boxRef} style={{ height: `${TOTAL + 100}svh`, "--road": "19svh" }} className="relative bg-ink" aria-label="Taxi journey across Uttarakhand">
+    <section id="journey" ref={boxRef} style={{ height: `${TOTAL + 100}svh` }} className="relative bg-ink" aria-label="Taxi journey across Uttarakhand">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         {/* ---------- sky ---------- */}
         <AnimatePresence initial={false}>
@@ -214,17 +224,17 @@ export default function Journey() {
           />
         </AnimatePresence>
         <div className="sun pointer-events-none absolute right-[12%] top-[14%] h-40 w-40 rounded-full" />
-        {[["8%", "10%", 0.9, 70], ["30%", "22%", 0.6, 95], ["62%", "8%", 1.1, 80], ["80%", "26%", 0.7, 110]].map(([l, t, s, d], i) => (
+        {[["8%", "10%", 0.9, 70], ["30%", "22%", 0.6, 95], ["62%", "8%", 1.1, 80], ["80%", "26%", 0.7, 110]].slice(0, lite ? 2 : 4).map(([l, t, s, d], i) => (
           <div key={i} className="cloud pointer-events-none absolute" style={{ left: l, top: t, "--s": s, "--d": `${d}s`, animationDelay: `${-i * 21}s` }} />
         ))}
-        <div className="bird pointer-events-none absolute left-0 top-[18%]" style={{ animationDelay: "-4s" }} />
-        <div className="bird pointer-events-none absolute left-0 top-[27%]" style={{ animationDelay: "-13s", scale: ".7" }} />
+        {!lite && <><div className="bird pointer-events-none absolute left-0 top-[18%]" style={{ animationDelay: "-4s" }} />
+        <div className="bird pointer-events-none absolute left-0 top-[27%]" style={{ animationDelay: "-13s", scale: ".7" }} /></>}
 
         {/* ---------- parallax scenery ---------- */}
         <Layer img={FAR} offset={offset} f={0.05} height="58svh" bottom="calc(var(--road) + 6svh)" z={1} />
         <Layer img={MID} offset={offset} f={0.12} height="46svh" bottom="calc(var(--road) + 3svh)" z={2} />
         <Layer img={PINES} offset={offset} f={0.28} height="40svh" bottom="calc(var(--road) + 1svh)" z={4} />
-        <Layer img={NEAR} offset={offset} f={0.6} height="34svh" bottom="calc(var(--road) - 3svh)" z={5} />
+        {!lite && <Layer img={NEAR} offset={offset} f={0.6} height="34svh" bottom="calc(var(--road) - 3svh)" z={5} />}
         <div className="pointer-events-none absolute inset-x-0 z-[6]" style={{ bottom: "var(--road)", height: "24svh", background: "linear-gradient(0deg, rgba(255,255,255,.22), transparent)" }} />
 
         {/* ---------- real photo of the sight you are passing: fills the whole backdrop ---------- */}
@@ -246,7 +256,7 @@ export default function Journey() {
         </AnimatePresence>
         {/* warm the next photos so they appear instantly */}
         <div className="hidden" aria-hidden>
-          {SIGHTS.filter((w) => w.photo && (w.leg === stop || w.leg === stop - 1)).map((w) => (
+          {SIGHTS.filter((w) => w.photo && (w.leg === stop - 1 || (!lite && w.leg === stop))).map((w) => (
             <Image key={w.id} src={w.photo} alt="" width={1600} height={900} sizes="100vw" quality={75} loading="eager" />
           ))}
         </div>
@@ -288,13 +298,13 @@ export default function Journey() {
           <div className="absolute inset-0 opacity-30 mix-blend-overlay" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,.5) 1px, transparent 1px)", backgroundSize: "7px 7px" }} />
         </div>
 
-        <Layer img={TRAFFIC} offset={offset} f={2.5} height="calc(var(--road) * 0.34)" bottom="calc(var(--road) * 0.6)" z={16} size="1600px 100%" opacity={trafficO} />
+        {!lite && <Layer img={TRAFFIC} offset={offset} f={2.5} height="calc(var(--road) * 0.34)" bottom="calc(var(--road) * 0.6)" z={16} size="1600px 100%" opacity={trafficO} />}
 
         {/* speed streaks */}
-        <motion.div className="pointer-events-none absolute left-0 z-[16] will-change-transform" style={{ top: "38%", height: "34%", width: "calc(100% + 1000px)", x: streakX, opacity: streakO, backgroundImage: "linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent),linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent),linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)", backgroundSize: "400px 2px,250px 2px,500px 2px", backgroundRepeat: "repeat-x", backgroundPosition: "0 22%, 130px 48%, 270px 74%" }} />
+        {!lite && <motion.div className="pointer-events-none absolute left-0 z-[16] will-change-transform" style={{ top: "38%", height: "34%", width: "calc(100% + 1000px)", x: streakX, opacity: streakO, backgroundImage: "linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent),linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent),linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)", backgroundSize: "400px 2px,250px 2px,500px 2px", backgroundRepeat: "repeat-x", backgroundPosition: "0 22%, 130px 48%, 270px 74%" }} />}
 
         {/* ---------- taxi ---------- */}
-        <motion.div className="pointer-events-none absolute z-[20]" style={{ left: "clamp(0px, 3vw, 80px)", bottom: "calc(var(--road) * 0.24 - 0.05 * clamp(300px, 42vw, 660px))", width: "clamp(300px, 42vw, 660px)", rotate: pitch, transformOrigin: "50% 85%" }}>
+        <motion.div className="pointer-events-none absolute z-[20]" style={{ left: "clamp(0px, 3vw, 80px)", bottom: "calc(var(--road) * 0.24 + var(--lift) - 0.05 * clamp(300px, 42vw, 660px))", width: "clamp(300px, 42vw, 660px)", rotate: pitch, transformOrigin: "50% 85%" }}>
           <div className="engine">
             <Taxi wheel={wheel} brake={brake} blur={blur} beam={beam} />
           </div>
@@ -305,7 +315,7 @@ export default function Journey() {
         </motion.div>
 
         {/* foreground grass */}
-        <Layer img={GRASS} offset={offset} f={1.7} height="9svh" bottom="0" z={30} size="1600px 100%" />
+        {!lite && <Layer img={GRASS} offset={offset} f={1.7} height="9svh" bottom="0" z={30} size="1600px 100%" />}
 
         {/* ---------- HUD: route progress ---------- */}
         <div className="absolute inset-x-0 top-[72px] z-40 px-4 sm:top-[84px] sm:px-8">
@@ -333,15 +343,15 @@ export default function Journey() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
                     Stop {String(stop + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}{place.num ? ` · Char Dham ${place.num}` : ""}
                   </p>
-                  <h2 className="mt-3 font-display text-5xl font-medium leading-none tracking-tight sm:text-7xl">{place.name}</h2>
+                  <h2 className="mt-2 font-display text-4xl font-medium leading-none tracking-tight sm:mt-3 sm:text-7xl">{place.name}</h2>
                   <p className="mt-3 text-sm font-medium text-white/80 sm:text-base">{place.gate}</p>
-                  <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">{place.blurb}</p>
-                  <div className="mt-5 flex flex-wrap gap-2 text-xs sm:text-sm">
+                  <p className="mt-4 hidden max-w-md text-sm leading-relaxed text-white/75 sm:block sm:text-base">{place.blurb}</p>
+                  <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] sm:mt-5 sm:gap-2 sm:text-sm">
                     {[[MapPin, place.km], [Clock, place.time], [CalendarDays, place.season]].map(([Icon, t], k) => (
                       <span key={k} className="glass-lite inline-flex items-center gap-1.5 rounded-full px-3 py-1.5"><Icon size={14} className="text-gold" /> {t}</span>
                     ))}
                   </div>
-                  <div className="mt-6 flex flex-wrap gap-3">
+                  <div className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
                     <a href={waLink(`Hello, I want to book a taxi from Haridwar to ${place.name}.`)} target="_blank" rel="noopener" onClick={trackWhatsApp} className="flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-white shadow-xl transition hover:-translate-y-0.5">
                       <WhatsAppIcon className="h-4 w-4" /> Book {place.name} Taxi
                     </a>

@@ -5,7 +5,7 @@ import { useInView, animate } from "framer-motion";
 const STATS = [
   { to: 1500, suffix: "+", label: "Happy travellers" },
   { to: 4.9, decimals: 1, suffix: "/5", label: "Average rating" },
-  { to: 8, suffix: "", label: "Destinations covered" },
+  { to: 6, suffix: "", label: "Destinations covered" },
   { to: 24, suffix: "×7", label: "Pickup & support" },
 ];
 

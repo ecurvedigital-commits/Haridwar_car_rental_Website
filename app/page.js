@@ -23,7 +23,7 @@ export default function Home() {
       name: SITE.name, url: SITE.url, telephone: SITE.phoneRaw, email: SITE.email,
       image: `${SITE.url}/places/kedarnath-1.jpg`, priceRange: "₹₹",
       address: { "@type": "PostalAddress", streetAddress: SITE.address, addressLocality: "Haridwar", addressRegion: "Uttarakhand", postalCode: "249401", addressCountry: "IN" },
-      areaServed: ["Haridwar", "Rishikesh", "Dehradun", "Mussoorie", "Nainital", "Kedarnath", "Badrinath", "Gangotri", "Yamunotri", "Jim Corbett"],
+      areaServed: ["Haridwar", "Rishikesh", "Dehradun", "Mussoorie", "Kedarnath", "Badrinath", "Gangotri", "Yamunotri"],
       openingHours: "Mo-Su 00:00-23:59",
       aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", reviewCount: "1500" },
     },

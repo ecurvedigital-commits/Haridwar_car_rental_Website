@@ -132,3 +132,19 @@ body {
 .bob { animation: bob 3.2s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) { .particle, .kb-loop, .ring-gold, .bob { animation: none !important; } }
+
+/* ---------- phones: keep it light & smooth ---------- */
+@media (max-width: 767px) {
+  .grain::after { display: none; }
+  .particle { display: none; }
+  .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(14, 24, 33, .6); }
+  .backdrop-blur, .backdrop-blur-xl { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  [class*="blur-3xl"], [class*="blur-2xl"] { display: none; }
+  .kb-loop, .float-slow, .sun { animation: none; }
+}
+
+/* skip rendering work for off-screen sections */
+#destinations, #chardham, #fleet, #packages, #why, #reviews, #faq { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+#journey { --road: 19svh; --lift: 0px; }
+@media (max-width: 767px) { #journey { --road: calc(17svh + 58px); --lift: 58px; } }

@@ -9,7 +9,7 @@ const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", dis
 export const metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "Haridwar Taxi Service | Char Dham Yatra, Mussoorie, Rishikesh Cab Booking", template: `%s | ${SITE.name}` },
-  description: "Haridwar se Char Dham Yatra, Kedarnath, Badrinath, Mussoorie, Rishikesh, Nainital aur Jim Corbett ke liye AC taxi & cab booking. Fixed fare, verified drivers, 24x7 pickup.",
+  description: "Haridwar se Char Dham Yatra, Kedarnath, Badrinath, Mussoorie, Rishikesh aur Char Dham ke liye AC taxi & cab booking. Fixed fare, verified drivers, 24x7 pickup.",
   keywords: ["Haridwar taxi service", "Haridwar car rental", "Char Dham yatra taxi", "Haridwar to Mussoorie taxi", "Haridwar to Kedarnath taxi", "Haridwar to Rishikesh cab", "Uttarakhand tour packages", "Innova on rent Haridwar"],
   alternates: { canonical: "/" },
   openGraph: { type: "website", locale: "en_IN", siteName: SITE.name, title: "Haridwar Taxi Service — Char Dham & Uttarakhand Tours", description: "AC taxi booking from Haridwar. Fixed fare, 24x7 pickup.", images: ["/places/kedarnath-1.jpg"] },

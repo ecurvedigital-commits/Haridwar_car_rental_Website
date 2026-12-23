@@ -56,7 +56,7 @@ export default function Hero() {
             </motion.h1>
 
             <motion.p variants={item} className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-              Mussoorie, Rishikesh, Nainital, Kedarnath, Badrinath — Devbhoomi Uttarakhand ke har kone tak <span className="text-white">safe, AC aur anubhavi drivers</span> ke saath.
+              Mussoorie, Rishikesh, Yamunotri, Kedarnath, Badrinath — Uttarakhand ke har kone tak <span className="text-white">safe, AC aur anubhavi drivers</span> ke saath.
             </motion.p>
 
             <motion.div variants={item} className="mt-9 flex flex-wrap gap-3">
