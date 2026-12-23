@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
-  AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll,
+  AnimatePresence, motion, useMotionValue, useMotionValueEvent, animate,
   useSpring, useTransform, useVelocity,
 } from "framer-motion";
 import { Phone, Play, Pause, MapPin, Clock, CalendarDays, ChevronsDown } from "lucide-react";
@@ -102,6 +102,7 @@ export default function Journey() {
   const [stop, setStop] = useState(0);
   const [revealed, setRevealed] = useState(true);
   const [started, setStarted] = useState(false);
+  const [travelling, setTravelling] = useState(false);
   const [auto, setAuto] = useState(false);
   const [passing, setPassing] = useState(null);
   // phones / weak devices: fewer layers, no traffic, no streaks, fewer clouds
@@ -152,7 +153,8 @@ export default function Journey() {
     setPassing((cur) => ((cur && cur.id) === (hit && hit.id) ? cur : hit || null));
   });
 
-  const { scrollYProgress } = useScroll({ target: boxRef, offset: ["start start", "end end"] });
+  // The car is driven by this value (0..1 along the whole route) — never by page scroll.
+  const prog = useMotionValue(0);
 
   const apply = useCallback((p) => {
     const s = evalAt(clamp(p) * TOTAL);
@@ -161,59 +163,59 @@ export default function Journey() {
     routeT.set(s.route);
     setStop((v) => (v === s.stop ? v : s.stop));
     setRevealed(s.reveal > 0.55);
-    setStarted(p > 0.012);
+    setTravelling(s.travelling);
+    setStarted(p > 0.004);
   }, [target, revealT, routeT]);
 
-  useMotionValueEvent(scrollYProgress, "change", apply);
-  useEffect(() => { apply(scrollYProgress.get()); }, [apply, scrollYProgress]);
+  useMotionValueEvent(prog, "change", apply);
+  useEffect(() => { apply(0); }, [apply]);
 
-  /* ---------- auto drive ---------- */
-  const autoRef = useRef(false);
-  useEffect(() => { autoRef.current = auto; }, [auto]);
+  /* ---------- auto drive (only moves after the button is pressed) ---------- */
+  const [done, setDone] = useState(false);
+  const inView = useRef(true);
+  const moving = useRef(null);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { inView.current = e.isIntersecting; }, { threshold: 0.15 });
+    io.observe(boxRef.current);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     if (!auto) return;
-    const box = boxRef.current;
+    moving.current?.stop();
+    setDone(false);
+    if (prog.get() >= 0.9995) { offset.jump(0); reveal.jump(1); route.jump(0); prog.set(0); }
     let raf, last = performance.now();
-    let pos = window.scrollY;
-    const startTop = () => box.getBoundingClientRect().top + window.scrollY;
-    if (pos < startTop() - window.innerHeight * 0.5) { pos = startTop(); window.scrollTo({ top: pos, behavior: "instant" }); }
-    const halt = () => setAuto(false);
     const tick = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const vh = window.innerHeight / 100;
-      const max = startTop() + TOTAL * vh;
-      const parked = revealT.get() > 0.85;
-      pos += (parked ? 46 : 430) * dt;
-      if (pos >= max) { window.scrollTo({ top: max, behavior: "instant" }); setAuto(false); return; }
-      window.scrollTo({ top: pos, behavior: "instant" });
+      if (inView.current) {
+        const u = prog.get() * TOTAL;
+        const m = u % (DWELL + TRAVEL);
+        const t = m / DWELL;
+        const slow = m < DWELL && t >= 0.38 && t < 0.76; // lingering at a destination
+        const nu = u + (slow ? 6 : 24) * dt;
+        if (nu >= TOTAL) { prog.set(1); setAuto(false); setDone(true); return; }
+        prog.set(nu / TOTAL);
+      }
       raf = requestAnimationFrame(tick);
     };
-    const opts = { passive: true };
-    window.addEventListener("wheel", halt, opts);
-    window.addEventListener("touchstart", halt, opts);
-    window.addEventListener("keydown", halt);
     raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("wheel", halt);
-      window.removeEventListener("touchstart", halt);
-      window.removeEventListener("keydown", halt);
-    };
-  }, [auto, revealT]);
+    return () => cancelAnimationFrame(raf);
+  }, [auto, prog, offset, reveal, route]);
 
   const goTo = (i) => {
     setAuto(false);
-    const box = boxRef.current;
-    const vh = window.innerHeight / 100;
-    window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY + dwellCenterU(i) * vh, behavior: "smooth" });
+    setDone(false);
+    moving.current?.stop();
+    const to = dwellCenterU(i) / TOTAL;
+    const secs = clamp((Math.abs(to - prog.get()) * TOTAL) / 70, 1.2, 8);
+    moving.current = animate(prog, to, { duration: secs, ease: "easeInOut" });
   };
 
   const place = STOPS[stop];
-  const travelling = !revealed;
 
   return (
-    <section id="journey" ref={boxRef} style={{ height: `${TOTAL + 100}svh` }} className="relative bg-ink" aria-label="Taxi journey across Uttarakhand">
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+    <section id="journey" ref={boxRef} className="relative h-[100svh] bg-ink" aria-label="Taxi journey across Uttarakhand">
+      <div className="relative h-[100svh] w-full overflow-hidden">
         {/* ---------- sky ---------- */}
         <AnimatePresence initial={false}>
           <motion.div
@@ -390,17 +392,17 @@ export default function Journey() {
             </div>
             <p className="mt-1 max-w-[180px] truncate text-[11px] text-white/80">{travelling ? `Driving to ${place.name}…` : `Parked · ${place.name}`}</p>
           </div>
-          <button onClick={() => setAuto((v) => !v)} className="flex items-center gap-2 rounded-full bg-gold px-4 py-3 text-sm font-semibold text-ink shadow-xl transition hover:bg-[#e6bd6c]">
-            {auto ? <Pause size={16} /> : <Play size={16} />} <span className="hidden sm:inline">{auto ? "Pause" : "Auto drive"}</span>
+          <button onClick={() => setAuto((v) => !v)} className={`flex items-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-ink shadow-xl transition hover:bg-[#e6bd6c] ${!started && !auto ? "ring-gold" : ""}`}>
+            {auto ? <Pause size={16} /> : <Play size={16} />} <span>{auto ? "Pause" : done ? "Replay" : started ? "Resume" : "Auto drive"}</span>
           </button>
         </div>
 
         {/* scroll hint */}
         <AnimatePresence>
           {!started && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute bottom-[calc(var(--road)+18px)] left-1/2 z-40 hidden -translate-x-1/2 sm:block">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-none absolute bottom-[calc(var(--road)+78px)] left-1/2 z-40 -translate-x-1/2 sm:bottom-[calc(var(--road)+18px)]">
               <div className="glass-lite flex items-center gap-2 rounded-full px-5 py-2.5 text-sm text-white">
-                <ChevronsDown size={16} className="cue text-gold" /> Scroll karo — gaadi chalegi
+                <ChevronsDown size={16} className="cue text-gold" /> Auto drive dabao — gaadi chalegi
               </div>
             </motion.div>
           )}
