@@ -1,6 +1,5 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import Journey from "@/components/journey/Journey";
 import Stats from "@/components/Stats";
 import Marquee from "@/components/Marquee";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -36,7 +35,6 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <Journey />
         <Stats />
         <Marquee />
         <Destinations />

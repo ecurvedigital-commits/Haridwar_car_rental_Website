@@ -1,15 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { Phone, Star, ShieldCheck, ArrowDown, MapPin } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { Phone, Star, ShieldCheck, MapPin } from "lucide-react";
 import BookingForm from "./BookingForm";
 import Particles from "./Particles";
+import TaxiRoute from "./hero/TaxiRoute";
+import PhotoReveal from "./hero/PhotoReveal";
 import { SITE, PLACES, waLink } from "@/lib/site";
 import { WhatsAppIcon } from "./Icons";
 import { trackCall, trackWhatsApp } from "@/lib/track";
-
-const SLIDES = ["kedarnath", "rishikesh", "mussoorie", "haridwar"].map((id) => PLACES.find((p) => p.id === id));
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } } };
 const item = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } } };
@@ -21,31 +20,44 @@ export default function Hero() {
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
-  useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % SLIDES.length), 6000);
-    return () => clearInterval(t);
-  }, [i]);
-
-  const slide = SLIDES[i];
+  // the taxi drives the hero: when it halts, that stop's photo opens up from the car
+  const bg = useRef(null);
+  const seq = useRef(0);
+  const [target, setTarget] = useState(1);
+  const [driving, setDriving] = useState(false);
+  const [layers, setLayers] = useState([{ key: 0, place: PLACES[0], x: 0, y: 0, r: 0 }]);
+  const depart = useCallback((n) => { setTarget(n); setDriving(true); }, []);
+  const arrive = useCallback((n, at) => {
+    setI(n);
+    setTarget((n + 1) % PLACES.length);
+    setDriving(false);
+    const b = bg.current.getBoundingClientRect();
+    const x = at.x - b.left, y = at.y - b.top;   
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches; // swap at once, no opening circle
+    const r = calm ? 0 : Math.ceil(Math.hypot(Math.max(x, b.width - x), Math.max(y, b.height - y)));
+    const key = ++seq.current;
+    setLayers((l) => [...l.slice(-2), { key, place: PLACES[n], x, y, r }]);
+  }, []);
+  const covered = useCallback((key) => setLayers((l) => (l[l.length - 1].key === key ? l.slice(-1) : l)), []);
 
   return (
     <section ref={ref} className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink">
       {/* background slideshow */}
-      <motion.div style={{ y: bgY }} className="absolute inset-0 -z-20">
-        <AnimatePresence initial={false}>
-          <motion.div key={slide.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.6, ease: "easeInOut" }} className="absolute inset-0">
-            <Image src={`/places/${slide.id}-1.jpg`} alt={`${slide.name} — ${slide.gate}`} fill priority={i === 0} sizes="100vw" quality={80} className="kenburns object-cover" />
-          </motion.div>
-        </AnimatePresence>
+      <div className="absolute inset-0 -z-20 overflow-hidden [clip-path:inset(0)]">
+      <motion.div ref={bg} style={{ y: bgY }} className="absolute inset-0">
+        <PhotoReveal layers={layers} upcoming={PLACES[target]} onCovered={covered} />
       </motion.div>
+      </div>
       <Particles count={18} className="-z-10" />
       {/* overlays */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/90 via-ink/55 to-ink/20" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-transparent to-ink/60" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/85 via-ink/50 to-transparent" />
+      {/* lifts at a destination so its photo shows clearly, dims again on the road */}
+      <div className={`absolute inset-0 -z-10 bg-gradient-to-t from-ink via-transparent to-ink/60 transition-opacity duration-1000 ${driving ? "opacity-100" : "opacity-60"}`} />
 
-      <motion.div style={{ opacity: fade }} className="mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-32 pt-32 lg:pb-40">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
-          <motion.div variants={container} initial="hidden" animate="show" className="text-white">
+      <div className="flex w-full flex-1 pt-28 max-md:pb-24 lg:pt-20">
+        {/* phones: text, taxi route, form. desktop: text + form, route full-width below */}
+        <div className="grid w-full grid-cols-1 content-between items-center gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,44.75rem)_minmax(0,31.5rem)_minmax(0,1fr)] lg:gap-x-5 lg:gap-y-2">
+          <motion.div style={{ opacity: fade }} variants={container} initial="hidden" animate="show" className="px-5 text-white lg:col-start-2 lg:px-0">
             <motion.div variants={item} className="glass inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[13px] font-medium">
               <span className="flex text-gold">{Array.from({ length: 5 }).map((_, k) => <Star key={k} size={13} fill="currentColor" />)}</span>
               <span className="text-white/90">4.9 rating · 1,500+ happy travellers</span>
@@ -78,36 +90,13 @@ export default function Hero() {
             </motion.ul>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 1, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 1, ease: [0.22, 1, 0.36, 1] }} className="order-3 px-5 lg:order-none lg:col-start-3 lg:px-0">
             <BookingForm id="hero-form" compact />
           </motion.div>
-        </div>
-      </motion.div>
 
-      {/* slide indicator */}
-      <div className="absolute inset-x-0 bottom-0 z-10 border-t border-white/10 bg-gradient-to-t from-ink/80 to-transparent">
-        <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-5 pb-8 pt-6 max-md:pb-20">
-          <div className="min-w-0">
-            <AnimatePresence mode="wait">
-              <motion.div key={slide.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5 }}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-gold">Now showing</p>
-                <p className="mt-1 truncate font-display text-xl text-white sm:text-2xl">{slide.name} <span className="hidden text-sm font-sans text-white/55 sm:inline">— {slide.gate}</span></p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          <div className="flex items-center gap-2.5">
-            {SLIDES.map((s, k) => (
-              <button key={s.id} onClick={() => setI(k)} aria-label={`Show ${s.name}`} className="group relative h-8 w-8 sm:w-14">
-                <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 overflow-hidden rounded bg-white/25">
-                  {k === i && <span key={`p${i}`} className="progress-bar absolute inset-0 bg-gold" />}
-                  {k < i && <span className="absolute inset-0 bg-white/70" />}
-                </span>
-              </button>
-            ))}
-          </div>
-          <a href="#destinations" aria-label="Scroll down" className="hidden h-12 w-12 flex-none place-items-center rounded-full border border-white/25 text-white transition hover:border-gold hover:text-gold lg:grid">
-            <ArrowDown size={18} className="cue" />
-          </a>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.9 }} className="order-2 min-w-0 lg:order-none lg:col-span-4">
+            <TaxiRoute active={i} onArrive={arrive} onDepart={depart} />
+          </motion.div>
         </div>
       </div>
     </section>

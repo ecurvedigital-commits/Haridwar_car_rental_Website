@@ -68,6 +68,7 @@ body {
   background-size: 200% auto;
   -webkit-background-clip: text; background-clip: text;
   color: transparent;
+  padding-right: .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; /* italic overhang */
   animation: shimmer 6s linear infinite;
 }
 
@@ -148,3 +149,21 @@ body {
 
 #journey { --road: 19svh; --lift: 0px; }
 @media (max-width: 767px) { #journey { --road: calc(17svh + 58px); --lift: 58px; } }
+
+/* ---------- hero passengers ---------- */
+.leg { transform-box: fill-box; transform-origin: 50% 0; }
+.walking .leg { animation: stride .24s ease-in-out infinite alternate; }
+.walking .leg-back { animation-direction: alternate-reverse; }
+@keyframes stride { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+
+
+/* ---------- hero taxi on the move ---------- */
+.taxi-dust { position: absolute; left: 4%; bottom: 6%; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, rgba(222,206,176,.7), rgba(222,206,176,0) 70%); opacity: 0; animation: taxidust .8s ease-out infinite; }
+@keyframes taxidust { from { transform: translate(0,0) scale(.4); opacity: .9; } to { transform: translate(-58px,-16px) scale(1.9); opacity: 0; } }
+.taxi-streak { position: absolute; right: 101%; width: 64px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.75)); opacity: 0; animation: taxistreak .5s linear infinite; }
+@keyframes taxistreak { from { transform: translateX(20px) scaleX(.4); opacity: .9; } to { transform: translateX(-50px) scaleX(1.2); opacity: 0; } }
+
+/* ---------- talking characters ---------- */
+.blink { transform-box: fill-box; transform-origin: center; animation: blink 4.6s linear infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
